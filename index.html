@@ -400,6 +400,36 @@
     }
     .k-card:hover { border-color: var(--sage); }
 
+    /* 페이지 미리보기 배지·버튼 */
+    .tag.page { background: var(--blue-light); color: var(--blue); }
+    .page-preview {
+      background: var(--blue-light);
+      border: 1px solid #d6e3ee;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .page-preview-title { font-size: 13px; font-weight: 800; color: var(--blue); }
+    .page-preview-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pdf-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid #b9d0e2;
+      background: var(--card);
+      color: var(--blue);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .pdf-btn:hover { background: #fff; border-color: var(--blue); }
+    .page-preview-note { font-size: 11px; color: var(--muted); }
+
     /* 드로어 */
     .overlay {
       position: fixed;
@@ -599,6 +629,7 @@
       <!-- 할일·피드백 모드 -->
       <div id="itemArea" class="drawer-body">
         <div id="dDetail" class="detail-box"></div>
+        <div id="dPagePreview" class="page-preview hidden"></div>
         <div id="dUpdated" class="sync-status"></div>
 
         <div class="field">
@@ -635,6 +666,8 @@
           <label class="field-label" style="display:block;font-size:13px;font-weight:700;margin-bottom:6px;">내용 설명</label>
           <div id="decDesc" class="detail-box"></div>
         </div>
+
+        <div id="decPagePreview" class="page-preview hidden"></div>
 
         <div id="decRecBox" class="rec-box">
           <div class="rec-title">💡 추천: <span id="decRecOption"></span></div>
@@ -713,37 +746,167 @@
         keywords: ['판형'],
         desc: '아마존 KDP 동화책 인쇄본의 가로×세로 크기(판형)를 정하는 항목입니다. 나중에 수정하려면 표지·내지 PDF 여백을 전부 다시 잡아야 해서 인쇄 전 확정해야 합니다.',
         recommend: '8.5 x 8.5인치 (일반 서점·도서관 확장 유통 가능)',
-        reason: '아마존뿐만 아니라 일반 서점·도서관 확장 유통(Expanded Distribution)까지 모두 지원되는 표준 정사각 판형이라 향후 확장성이 가장 좋습니다.'
+        reason: '아마존뿐만 아니라 일반 서점·도서관 확장 유통(Expanded Distribution)까지 모두 지원되는 표준 정사각 판형이라 향후 확장성이 가장 좋습니다.',
+        pages: 'folder'
       },
       {
         id: '2',
         keywords: ['carefull heart', 'caring heart', '표현 선택'],
         desc: '동화책 32쪽 본문의 오타(carefull heart)를 자연스러운 영어 표현으로 교정하는 항목입니다.',
         recommend: 'bringing a caring heart',
-        reason: "꽃의 따뜻한 정서와 마음을 전하는 동화책 분위기에는 '조심스러운(careful)'보다 '다정하고 배려하는 마음(caring heart)'이 훨씬 자연스럽습니다."
+        reason: "꽃의 따뜻한 정서와 마음을 전하는 동화책 분위기에는 '조심스러운(careful)'보다 '다정하고 배려하는 마음(caring heart)'이 훨씬 자연스럽습니다.",
+        pages: [32]
       },
       {
         id: '3',
         keywords: ['마침표'],
         desc: '동화책 본문 여러 쪽에서 줄 끝에 마침표(.)가 있는 문장과 없는 문장이 섞여 있어 한 가지 기준으로 통일해야 합니다.',
         recommend: '마침표 모두 넣기',
-        reason: '본문이 완성된 영어 문장 형태이므로 모든 문장 끝에 마침표를 통일해 넣어야 출판물 교정 기준에 맞고 깔끔합니다.'
+        reason: '본문이 완성된 영어 문장 형태이므로 모든 문장 끝에 마침표를 통일해 넣어야 출판물 교정 기준에 맞고 깔끔합니다.',
+        pages: [7, 8, 11, 15, 17, 18, 20, 23, 24, 27, 28, 31]
       },
       {
         id: '4',
         keywords: ['꽃 사진', '사진 12장', '32~33쪽'],
         desc: '책 뒷부분(32~33쪽)에 들어간 실제 꽃 사진 12장의 상업적 사용 권리(저작권)를 확인하는 항목입니다. 판매용 책에는 출처가 불분명한 사진을 쓸 수 없습니다.',
         recommend: '상업 무료 사진으로 교체',
-        reason: '기존 사진의 원출처와 상업 이용 허락을 증명하기 어렵다면, 상업적 이용이 100% 허용된 무료 사진이나 직접 찍은 사진·작가 그림으로 교체하는 것이 법적으로 가장 안전합니다.'
+        reason: '기존 사진의 원출처와 상업 이용 허락을 증명하기 어렵다면, 상업적 이용이 100% 허용된 무료 사진이나 직접 찍은 사진·작가 그림으로 교체하는 것이 법적으로 가장 안전합니다.',
+        pages: [32, 33]
       },
       {
         id: '5',
         keywords: ['저작권 표기', '판권면'],
         desc: '책 4쪽 판권면에 들어갈 저작권 연도와 작가 이름 표기를 정하는 항목입니다.',
         recommend: 'Copyright © 2026 Moru Lee',
-        reason: '실제 출판·판매 연도가 2026년이며, 프라이버시 보호를 위해 공개 출판물에는 실명 대신 작가 필명(Moru Lee)만 표기하는 것을 추천합니다.'
+        reason: '실제 출판·판매 연도가 2026년이며, 프라이버시 보호를 위해 공개 출판물에는 실명 대신 작가 필명(Moru Lee)만 표기하는 것을 추천합니다.',
+        pages: [4]
       }
     ];
+
+    // ── 동화책 페이지별 PDF 링크 (Preview_splitted-pages 1~36쪽) ──
+    const PAGE_FOLDER_URL = 'https://drive.google.com/drive/folders/13StfTNF3_USaOxSOAvKcpHsfRj-_Gaoe';
+    const BOOK_FOLDER_URL = 'https://drive.google.com/drive/folders/1WgH2WADXYZ05fttDkARYOKtSrvExWfwf';
+    const PAGE_PDF_LINKS = {
+      1: '1AxkrEHAsa9cnOQ1BScFqB-ZA55v8X7d1',
+      2: '18k3TI8AffiSBUdIg47d780-7TDVmP-An',
+      3: '130XBrS-_hAXUQ5khinZDVcDM4JNmMRfL',
+      4: '14J6qvOnqg-koLbUz2gERFh7E38c4wrtr',
+      5: '1NyfB3Q_IiCo2rddkf6VWKElS_R7MkJrG',
+      6: '1_sf1nP3xq7VO7adYuhOUgIH9AObBSfwh',
+      7: '1Cw5i-HVpBD5Kga_8IpWXx4nGuGsqZGy6',
+      8: '1b-vqouYapRvPDAEe1k2d6_1mMt8XontT',
+      9: '1ke6JJ4kkmcy7kB2yCI3_tm1XJUR9LBIy',
+      10: '11XzOzbni56eqtLZp0whUW5-7EGtNntGB',
+      11: '1n1KgC7FORNIp-QGjzidZ2M3a3Y8Z3Kd_',
+      12: '1HR8uf7huEmrN49bePFbh_Qy_EviodWFi',
+      13: '1j8MSTqSEHacFZ5H8i1zuYkPWh7vkz6Z-',
+      14: '1iRDM0-KVdng6v5eYil1-LkgCQ8OJPC2k',
+      15: '14SIZSN5z7jalnOkISZKW4ODHFGoOTyR-',
+      16: '1PHXECuFImWSglvIUikgTocogKWHu0N0Q',
+      17: '1gplZ88buw0BB1VLqlU2Um2tKS3bMVlEi',
+      18: '1XuCFR2aYIsXzc_FPQVRbK7Nvc5wxZCrh',
+      19: '1Ez2AQQN0qfS5dBPHWd_0NNuNRj4y0ZHh',
+      20: '1EWYyqtHF5hNYOlHCYle3RwAxZuAR8XsL',
+      21: '1X2PpYN25OykTud4I7u-ZpZe17y6VRbVs',
+      22: '15bQBKhDcDmXXXPa6TXT-xkOWowp1Qf1U',
+      23: '1r2IBgxjsX4HSrrkSXl0UFGrNfd5Wm4oA',
+      24: '1sZYGTeqX4WAWZy1WMPrkobHdug79nSXv',
+      25: '1GgS_NQLzmxWIg9nYj0YT9Z6gGeZtSha_',
+      26: '1fbENMfi995xe0BZjcE3M4omxTzj4rBxY',
+      27: '1T95CA_3kgU260Gw2cBomXf0MK5ZDtiS1',
+      28: '1GQYO5c23vE50-I-FNB7rWJ1TVzZQoezJ',
+      29: '1cxxoJ09g70I55InBznn4E8Im21feseBg',
+      30: '1IRge3PzSuhbHR2uhs_z6_kCxiOHxrkVv',
+      31: '1ZgG3xehQwWmYoPuLXoDkYdw2pPSFIg-m',
+      32: '1YTL4Xs4nmtTROfCk1I8FbhQH95Prbrk7',
+      33: '1e7jM3KyoKtg19YUKwR-VigEGIInmXT2l',
+      34: '1g57wgO3WH0HZQuhB3RY89Hc4-z6MIg4z',
+      35: '1f2VtLsaQF3wQkGjEseuX0MDRYkiUDRAI',
+      36: '1gV3D7jY5gI_WsrFWIywktIQ4nWgmahP3'
+    };
+    const ITEM_PAGE_MAP = {
+      '9': [4],
+      '10': [4],
+      '11': [12],
+      '12': [15],
+      '13': [17],
+      '14': [18],
+      '15': [18],
+      '16': [23],
+      '17': [24],
+      '18': [32],
+      '19': [32],
+      '20': [32],
+      '21': [32],
+      '22': [32, 33],
+      '23': [4],
+      '24': [4],
+      '25': [5],
+      '26': [20],
+      '27': [28],
+      '28': [31],
+      '29': [32],
+      '30': [7, 8, 11, 15, 17, 18, 20, 23, 24, 27, 28, 31],
+      '31': 'folder',
+      '32': 'folder',
+      '33': 'folder',
+      '34': [1, 36],
+      '35': [36],
+      '36': [2, 35]
+    };
+
+    function pagePdfUrl(page) {
+      const id = PAGE_PDF_LINKS[page];
+      return id ? `https://drive.google.com/file/d/${id}/view?usp=drivesdk` : '';
+    }
+
+    function pageBadgeText(spec) {
+      if (!spec) return '';
+      if (spec === 'folder') return '📁 전체 쪽 참고';
+      if (!Array.isArray(spec) || !spec.length) return '';
+      if (spec.length === 1) return `📄 ${spec[0]}쪽`;
+      if (spec.length === 2) {
+        return spec[1] === spec[0] + 1 ? `📄 ${spec[0]}~${spec[1]}쪽` : `📄 ${spec[0]}·${spec[1]}쪽`;
+      }
+      if (spec.length <= 4) return `📄 ${spec.join('·')}쪽`;
+      return `📄 ${spec.length}개 쪽 (${spec[0]}~${spec[spec.length - 1]})`;
+    }
+
+    function pageBadge(spec) {
+      const text = pageBadgeText(spec);
+      return text ? `<span class="tag page">${escapeHtml(text)}</span>` : '';
+    }
+
+    function pagePreviewHtml(spec) {
+      if (!spec) return '';
+      let btns = '';
+      if (spec === 'folder') {
+        btns = `<a class="pdf-btn" href="${PAGE_FOLDER_URL}" target="_blank" rel="noopener noreferrer">📁 전체 페이지 폴더 열기</a>` +
+          `<a class="pdf-btn" href="${BOOK_FOLDER_URL}" target="_blank" rel="noopener noreferrer">📁 05_동화책 폴더 열기</a>`;
+      } else {
+        btns = (Array.isArray(spec) ? spec : []).map(p => {
+          const url = pagePdfUrl(p);
+          return url ? `<a class="pdf-btn" href="${url}" target="_blank" rel="noopener noreferrer">📄 ${p}쪽 보기</a>` : '';
+        }).join('');
+      }
+      if (!btns) return '';
+      return `<div class="page-preview-title">📖 해당 페이지 미리보기</div>` +
+        `<div class="page-preview-btns">${btns}</div>` +
+        `<div class="page-preview-note">버튼을 누르면 새 탭에서 해당 쪽 PDF가 열립니다.</div>`;
+    }
+
+    function setPagePreview(el, spec) {
+      if (!el) return;
+      const html = pagePreviewHtml(spec);
+      if (!html) { el.innerHTML = ''; el.classList.add('hidden'); return; }
+      el.innerHTML = html;
+      el.classList.remove('hidden');
+    }
+
+    function decisionPageSpec(v) {
+      const fb = matchDecisionFallback(v.id, v.title);
+      return fb && fb.pages ? fb.pages : null;
+    }
 
     function extractDecisionBlocks(text) {
       const out = {};
@@ -929,6 +1092,7 @@
                 <span class="task-id">#${escapeHtml(v.id)}</span>
                 <span class="tag">결정</span>
                 ${v.recommend ? `<span class="tag rec">추천: ${escapeHtml(v.recommend)}</span>` : ''}
+                ${pageBadge(decisionPageSpec(v))}
               </div>
               <div class="task-title">${escapeHtml(v.title)}</div>
               <div class="task-detail">${escapeHtml(summary)}</div>
@@ -953,6 +1117,7 @@
       $('dTitle').textContent = v.title;
 
       $('decDesc').textContent = v.desc || '내용 설명이 아직 등록되지 않았습니다.';
+      setPagePreview($('decPagePreview'), decisionPageSpec(v));
 
       if (v.recommend || v.reason) {
         $('decRecBox').classList.remove('hidden');
@@ -1036,6 +1201,7 @@
                 <span class="task-id">#${escapeHtml(i.id)}</span>
                 <span class="tag">${escapeHtml(i.category)}</span>
                 <span class="tag ${i.required === '필수' ? 'req' : ''}">${escapeHtml(i.required)}</span>
+                ${pageBadge(ITEM_PAGE_MAP[String(i.id)])}
               </div>
               <div class="task-title">${escapeHtml(i.title)}</div>
               <div class="task-detail">${escapeHtml(i.detail || '')}</div>
@@ -1054,6 +1220,7 @@
                   <div class="task-meta">
                     <span class="task-id">#${escapeHtml(i.id)}</span>
                     <span class="tag ${i.required === '필수' ? 'req' : ''}">${escapeHtml(i.required)}</span>
+                    ${pageBadge(ITEM_PAGE_MAP[String(i.id)])}
                   </div>
                   <div class="task-title" style="font-size:13px;">${escapeHtml(i.title)}</div>
                 </div>
@@ -1083,6 +1250,7 @@
       $('dMeta').innerHTML = `<span class="task-id">#${escapeHtml(item.id)}</span><span class="tag">${escapeHtml(item.category)}</span><span class="tag ${item.required === '필수' ? 'req' : ''}">${escapeHtml(item.required)}</span>`;
       $('dTitle').textContent = item.title;
       $('dDetail').textContent = item.detail || '상세 설명이 없습니다.';
+      setPagePreview($('dPagePreview'), ITEM_PAGE_MAP[String(item.id)] || null);
       $('dUpdated').textContent = item.updatedAt ? `최근 업데이트: ${formatDate(item.updatedAt)}` : '';
       $('dStatus').value = item.status || '대기';
       $('dAuthorMemo').value = item.authorMemo || '';
