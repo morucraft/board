@@ -527,6 +527,29 @@
       z-index: 60;
       box-shadow: 0 6px 20px rgba(0,0,0,0.18);
     }
+
+    /* 모바일 반응형 */
+    @media (max-width: 768px) {
+      .header-inner { padding: 12px 14px; }
+      .brand h1 { font-size: 16px; }
+      .header-actions { width: 100%; }
+      .header-actions .btn-ghost { flex: 1; text-align: center; }
+      main { padding: 14px 12px; gap: 14px; }
+      .stats-card, .section-card { padding: 14px; }
+      .stats-grid { grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; }
+      .stat-box { padding: 8px 6px; }
+      .stat-value { font-size: 17px; }
+      .controls { flex-direction: column; align-items: stretch; }
+      .filters { flex-direction: column; }
+      .control-input { width: 100%; min-width: 0 !important; }
+      .view-toggle { width: 100%; }
+      .view-toggle .view-btn { flex: 1; padding: 9px 0; }
+      .kanban-grid { grid-template-columns: 1fr; overflow-x: visible; padding-bottom: 0; }
+      .kanban-col { min-height: 0; }
+      .task-row { padding: 12px; }
+      .task-row.decision-row { flex-wrap: wrap; }
+      .drawer { max-width: 100%; padding: 20px 16px; }
+    }
   </style>
 </head>
 <body>
@@ -752,7 +775,7 @@
       {
         id: '2',
         keywords: ['carefull heart', 'caring heart', '표현 선택'],
-        desc: '동화책 32쪽 본문의 오타(carefull heart)를 자연스러운 영어 표현으로 교정하는 항목입니다.',
+        desc: '동화책 32쪽 수국 설명 문구(carefull heart)를 자연스러운 영어 표현으로 교정하는 항목입니다.',
         recommend: 'bringing a caring heart',
         reason: "꽃의 따뜻한 정서와 마음을 전하는 동화책 분위기에는 '조심스러운(careful)'보다 '다정하고 배려하는 마음(caring heart)'이 훨씬 자연스럽습니다.",
         pages: [32]
@@ -763,7 +786,7 @@
         desc: '동화책 본문 여러 쪽에서 줄 끝에 마침표(.)가 있는 문장과 없는 문장이 섞여 있어 한 가지 기준으로 통일해야 합니다.',
         recommend: '마침표 모두 넣기',
         reason: '본문이 완성된 영어 문장 형태이므로 모든 문장 끝에 마침표를 통일해 넣어야 출판물 교정 기준에 맞고 깔끔합니다.',
-        pages: [7, 8, 11, 15, 17, 18, 20, 23, 24, 27, 28, 31]
+        pages: [7, 8, 11, 12, 15, 17, 18, 20, 23, 24, 27, 28, 31]
       },
       {
         id: '4',
@@ -777,8 +800,8 @@
         id: '5',
         keywords: ['저작권 표기', '판권면'],
         desc: '책 4쪽 판권면에 들어갈 저작권 연도와 작가 이름 표기를 정하는 항목입니다.',
-        recommend: 'Copyright © 2026 Moru Lee',
-        reason: '실제 출판·판매 연도가 2026년이며, 프라이버시 보호를 위해 공개 출판물에는 실명 대신 작가 필명(Moru Lee)만 표기하는 것을 추천합니다.',
+        recommend: 'Copyright © 2027 Moru Lee',
+        reason: 'ISBN을 받아 2027년에 KDP로 출간할 예정이므로, 저작권 표기 연도는 처음 구상한 해(2025년)가 아니라 처음 정식으로 출판·발행되는 해(2027년)를 적는 것이 표준입니다. 프라이버시 보호를 위해 공개 출판물에는 실명 대신 작가 필명(Moru Lee)만 표기하는 것을 추천합니다.',
         pages: [4]
       }
     ];
@@ -846,13 +869,13 @@
       '27': [28],
       '28': [31],
       '29': [32],
-      '30': [7, 8, 11, 15, 17, 18, 20, 23, 24, 27, 28, 31],
+      '30': [7, 8, 11, 12, 15, 17, 18, 20, 23, 24, 27, 28, 31],
       '31': 'folder',
       '32': 'folder',
       '33': 'folder',
       '34': [1, 36],
       '35': [36],
-      '36': [2, 35]
+      '36': [2, 3, 34, 35]
     };
 
     function pagePdfUrl(page) {
