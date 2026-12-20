@@ -230,22 +230,8 @@
       align-items: center;
       justify-content: space-between;
     }
-    .decision-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 12px;
-    }
-    .decision-item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .decision-item.done { border-color: #c7d9cb; background: var(--sage-light); }
-    .decision-title { font-size: 14px; font-weight: 700; }
+    /* 결정 대기 리스트 행 */
+    .tag.rec { background: var(--sage-light); color: var(--sage); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .opt-list { display: flex; flex-wrap: wrap; gap: 6px; }
     .opt-btn {
       font-size: 12px;
@@ -262,25 +248,46 @@
       border-color: var(--sage);
       font-weight: 600;
     }
-    .mini-input {
+    /* 결정 상세 드로어 */
+    .rec-box {
+      background: var(--sage-light);
+      border: 1px solid #d5e1d8;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .rec-title { font-size: 14px; font-weight: 800; color: var(--sage); line-height: 1.5; }
+    .rec-reason { font-size: 13px; color: var(--ink); white-space: pre-wrap; line-height: 1.55; }
+    .dec-opts { flex-direction: column; align-items: stretch; gap: 8px; }
+    .opt-btn.big {
       width: 100%;
-      padding: 7px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 12px;
-      background: var(--card);
+      font-size: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border-width: 1.5px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      line-height: 1.45;
+      white-space: normal;
     }
-    .btn-save-sm {
-      align-self: flex-end;
-      padding: 6px 12px;
-      border: none;
-      border-radius: 8px;
-      background: var(--sage);
-      color: #fff;
-      font-size: 12px;
+    .opt-btn.big:hover { border-color: var(--sage); }
+    .opt-btn.big.selected { background: var(--sage); color: #fff; border-color: var(--sage); font-weight: 700; }
+    .star {
+      font-size: 11px;
       font-weight: 700;
-      cursor: pointer;
+      color: var(--sage);
+      background: var(--sage-light);
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
+    .opt-btn.selected .star { background: #fff; color: var(--sage); }
 
     /* 필터 바 */
     .controls {
@@ -430,8 +437,10 @@
       border-radius: 10px;
       padding: 12px 14px;
       font-size: 14px;
+      line-height: 1.6;
       white-space: pre-wrap;
     }
+    .drawer-body { display: flex; flex-direction: column; gap: 16px; flex: 1; }
     .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
     .field textarea, .field select {
       width: 100%;
@@ -526,6 +535,7 @@
         </div>
         <div class="header-actions">
           <button id="refreshBtn" type="button" class="btn-ghost">새로고침</button>
+          <a href="https://drive.google.com/drive/folders/1byqF4XT-qKEuoski9_L4WLnFD1OivhUX" target="_blank" rel="noopener noreferrer" class="btn-ghost" style="text-decoration:none;display:inline-flex;align-items:center;">📁 04_원화</a>
           <button id="copySummaryBtn" type="button" class="btn-ghost">요약 복사</button>
           <button id="logoutBtn" type="button" class="btn-ghost">잠금</button>
         </div>
@@ -543,7 +553,7 @@
           <span>작가님 결정 대기</span>
           <span id="decisionCount" class="sync-status"></span>
         </div>
-        <div id="decisionGrid" class="decision-grid"></div>
+        <div id="decisionList" class="list-wrap"></div>
       </section>
 
       <section class="controls">
@@ -586,34 +596,69 @@
         <button id="closeDrawerBtn" type="button" class="close-btn">✕</button>
       </div>
 
-      <div id="dDetail" class="detail-box"></div>
-      <div id="dUpdated" class="sync-status"></div>
+      <!-- 할일·피드백 모드 -->
+      <div id="itemArea" class="drawer-body">
+        <div id="dDetail" class="detail-box"></div>
+        <div id="dUpdated" class="sync-status"></div>
 
-      <div class="field">
-        <label for="dStatus">현재 상태</label>
-        <select id="dStatus">
-          <option value="대기">대기</option>
-          <option value="진행중">진행중</option>
-          <option value="확인요청">확인요청</option>
-          <option value="완료">완료</option>
-          <option value="보류">보류</option>
-        </select>
+        <div class="field">
+          <label for="dStatus">현재 상태</label>
+          <select id="dStatus">
+            <option value="대기">대기</option>
+            <option value="진행중">진행중</option>
+            <option value="확인요청">확인요청</option>
+            <option value="완료">완료</option>
+            <option value="보류">보류</option>
+          </select>
+        </div>
+
+        <div id="authorField" class="field">
+          <label for="dAuthorMemo">작가님 답변 · 메모</label>
+          <textarea id="dAuthorMemo" placeholder="답변이나 질문, 진행 상황을 남겨 주세요."></textarea>
+        </div>
+
+        <div id="kiField" class="field">
+          <label for="dKiFeedback">MoruCraft 피드백</label>
+          <textarea id="dKiFeedback" placeholder="피드백이나 확인 내용을 남겨 주세요."></textarea>
+        </div>
+
+        <div class="drawer-actions">
+          <button id="reqReviewBtn" type="button" class="btn-ghost">확인요청 보내기</button>
+          <button id="markDoneBtn" type="button" class="btn-coral">완료 처리</button>
+          <button id="saveItemBtn" type="button" class="btn-sage">시트에 저장</button>
+        </div>
       </div>
 
-      <div id="authorField" class="field">
-        <label for="dAuthorMemo">작가님 답변 · 메모</label>
-        <textarea id="dAuthorMemo" placeholder="답변이나 질문, 진행 상황을 남겨 주세요."></textarea>
-      </div>
+      <!-- 결정 대기 모드 -->
+      <div id="decisionArea" class="drawer-body hidden">
+        <div>
+          <label class="field-label" style="display:block;font-size:13px;font-weight:700;margin-bottom:6px;">내용 설명</label>
+          <div id="decDesc" class="detail-box"></div>
+        </div>
 
-      <div id="kiField" class="field">
-        <label for="dKiFeedback">MoruCraft 피드백</label>
-        <textarea id="dKiFeedback" placeholder="피드백이나 확인 내용을 남겨 주세요."></textarea>
-      </div>
+        <div id="decRecBox" class="rec-box">
+          <div class="rec-title">💡 추천: <span id="decRecOption"></span></div>
+          <div id="decRecReason" class="rec-reason"></div>
+        </div>
 
-      <div class="drawer-actions">
-        <button id="reqReviewBtn" type="button" class="btn-ghost">확인요청 보내기</button>
-        <button id="markDoneBtn" type="button" class="btn-coral">완료 처리</button>
-        <button id="saveItemBtn" type="button" class="btn-sage">시트에 저장</button>
+        <div class="field">
+          <label>선택지 고르기</label>
+          <div id="decOptions" class="opt-list dec-opts"></div>
+        </div>
+
+        <div id="decAuthorField" class="field">
+          <label for="decOpinion">작가님 의견</label>
+          <textarea id="decOpinion" placeholder="의견이나 질문을 남겨 주세요."></textarea>
+        </div>
+
+        <div id="decConfirmField" class="field">
+          <label for="decConfirm">MoruCraft 확인</label>
+          <textarea id="decConfirm" placeholder="확인 내용을 남겨 주세요."></textarea>
+        </div>
+
+        <div class="drawer-actions">
+          <button id="saveDecisionBtn" type="button" class="btn-sage">시트에 저장</button>
+        </div>
       </div>
     </div>
   </div>
@@ -630,7 +675,8 @@
       items: [],
       decisions: [],
       view: 'list',
-      activeItem: null
+      activeItem: null,
+      activeDecision: null
     };
 
     const $ = (id) => document.getElementById(id);
@@ -658,6 +704,105 @@
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    // ── 작가님 결정 대기: 설명·추천·이유 파싱 + 기본 폴백 데이터 ──
+    // 시트의 optionsText 또는 title에 "[설명] ...", "[추천] ...", "[이유] ..." 줄이 들어오면
+    // 자동으로 분리해 표시한다. 아직 시트에 없는 현재 5건은 아래 기본 데이터로 표시한다.
+    const DECISION_FALLBACKS = [
+      {
+        id: '1',
+        keywords: ['판형'],
+        desc: '아마존 KDP 동화책 인쇄본의 가로×세로 크기(판형)를 정하는 항목입니다. 나중에 수정하려면 표지·내지 PDF 여백을 전부 다시 잡아야 해서 인쇄 전 확정해야 합니다.',
+        recommend: '8.5 x 8.5인치 (일반 서점·도서관 확장 유통 가능)',
+        reason: '아마존뿐만 아니라 일반 서점·도서관 확장 유통(Expanded Distribution)까지 모두 지원되는 표준 정사각 판형이라 향후 확장성이 가장 좋습니다.'
+      },
+      {
+        id: '2',
+        keywords: ['carefull heart', 'caring heart', '표현 선택'],
+        desc: '동화책 32쪽 본문의 오타(carefull heart)를 자연스러운 영어 표현으로 교정하는 항목입니다.',
+        recommend: 'bringing a caring heart',
+        reason: "꽃의 따뜻한 정서와 마음을 전하는 동화책 분위기에는 '조심스러운(careful)'보다 '다정하고 배려하는 마음(caring heart)'이 훨씬 자연스럽습니다."
+      },
+      {
+        id: '3',
+        keywords: ['마침표'],
+        desc: '동화책 본문 여러 쪽에서 줄 끝에 마침표(.)가 있는 문장과 없는 문장이 섞여 있어 한 가지 기준으로 통일해야 합니다.',
+        recommend: '마침표 모두 넣기',
+        reason: '본문이 완성된 영어 문장 형태이므로 모든 문장 끝에 마침표를 통일해 넣어야 출판물 교정 기준에 맞고 깔끔합니다.'
+      },
+      {
+        id: '4',
+        keywords: ['꽃 사진', '사진 12장', '32~33쪽'],
+        desc: '책 뒷부분(32~33쪽)에 들어간 실제 꽃 사진 12장의 상업적 사용 권리(저작권)를 확인하는 항목입니다. 판매용 책에는 출처가 불분명한 사진을 쓸 수 없습니다.',
+        recommend: '상업 무료 사진으로 교체',
+        reason: '기존 사진의 원출처와 상업 이용 허락을 증명하기 어렵다면, 상업적 이용이 100% 허용된 무료 사진이나 직접 찍은 사진·작가 그림으로 교체하는 것이 법적으로 가장 안전합니다.'
+      },
+      {
+        id: '5',
+        keywords: ['저작권 표기', '판권면'],
+        desc: '책 4쪽 판권면에 들어갈 저작권 연도와 작가 이름 표기를 정하는 항목입니다.',
+        recommend: 'Copyright © 2026 Moru Lee',
+        reason: '실제 출판·판매 연도가 2026년이며, 프라이버시 보호를 위해 공개 출판물에는 실명 대신 작가 필명(Moru Lee)만 표기하는 것을 추천합니다.'
+      }
+    ];
+
+    function extractDecisionBlocks(text) {
+      const out = {};
+      const src = String(text || '');
+      const re = /\[(설명|추천|이유)\]\s*([\s\S]*?)(?=\r?\n\s*\[(?:설명|추천|이유)\]|$)/g;
+      let m;
+      while ((m = re.exec(src))) {
+        const key = m[1];
+        const val = m[2].trim();
+        if (val && !out[key]) out[key] = val;
+      }
+      return out;
+    }
+
+    function matchDecisionFallback(id, title) {
+      const norm = (s) => String(s || '').replace(/\s+/g, '').toLowerCase();
+      const nt = norm(title);
+      const byKeyword = DECISION_FALLBACKS.find(f => f.keywords.some(k => nt.includes(norm(k))));
+      if (byKeyword) return byKeyword;
+      // 키워드로 못 찾으면 현재 시트의 번호(id 1~5)로 매칭
+      const idStr = String(id == null ? '' : id).trim();
+      return DECISION_FALLBACKS.find(f => f.id === idStr) || null;
+    }
+
+    function isRecommendedOption(option, recommend) {
+      if (!recommend) return false;
+      const o = String(option || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      const r = String(recommend || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      if (!o || !r) return false;
+      return o === r || r.includes(o) || o.includes(r);
+    }
+
+    function decisionView(d) {
+      const titleRaw = String(d.title || '');
+      const cleanTitle = (titleRaw.split(/\r?\n/)[0] || '').trim();
+      const optRaw = String(d.optionsText || '');
+      const firstLine = (optRaw.split(/\r?\n/)[0] || '').trim();
+      const options = firstLine.split(/\s*\/\s*/).map(s => s.trim()).filter(Boolean);
+
+      const parsed = extractDecisionBlocks(optRaw);
+      const fromTitle = extractDecisionBlocks(titleRaw);
+      ['설명', '추천', '이유'].forEach(k => { if (!parsed[k] && fromTitle[k]) parsed[k] = fromTitle[k]; });
+      const hasParsed = !!(parsed['설명'] || parsed['추천'] || parsed['이유']);
+      const fb = hasParsed ? {} : (matchDecisionFallback(d.id, cleanTitle) || {});
+
+      return {
+        raw: d,
+        id: d.id,
+        title: cleanTitle || titleRaw,
+        options,
+        selected: d.selected || '',
+        opinion: d.opinion || '',
+        kiConfirm: d.kiConfirm || '',
+        desc: parsed['설명'] || fb.desc || '',
+        recommend: parsed['추천'] || fb.recommend || '',
+        reason: parsed['이유'] || fb.reason || ''
+      };
+    }
+
     // 역할 선택 버튼
     document.querySelectorAll('.role-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -670,6 +815,8 @@
       $('roleToggleBtn').textContent = state.role === 'author' ? '작가님 모드' : 'MoruCraft(팀장) 모드';
       $('authorField').classList.toggle('role-focus', state.role === 'author');
       $('kiField').classList.toggle('role-focus', state.role === 'ki');
+      $('decAuthorField').classList.toggle('role-focus', state.role === 'author');
+      $('decConfirmField').classList.toggle('role-focus', state.role === 'ki');
     }
 
     $('roleToggleBtn').addEventListener('click', () => {
@@ -766,48 +913,99 @@
     }
 
     function renderDecisions() {
-      const grid = $('decisionGrid');
+      const list = $('decisionList');
       const done = state.decisions.filter(d => d.selected).length;
       $('decisionCount').textContent = `${done} / ${state.decisions.length} 선택됨`;
       if (!state.decisions.length) { $('decisionSection').classList.add('hidden'); return; }
       $('decisionSection').classList.remove('hidden');
 
-      grid.innerHTML = state.decisions.map((d, idx) => {
-        const opts = String(d.optionsText || '').split(/\s*\/\s*/).filter(Boolean);
+      list.innerHTML = state.decisions.map((d, idx) => {
+        const v = decisionView(d);
+        const summary = v.selected ? `선택: ${v.selected}` : (v.desc || '클릭해서 내용을 확인하고 선택해 주세요.');
         return `
-          <div class="decision-item ${d.selected ? 'done' : ''}" data-idx="${idx}">
-            <div class="decision-title">#${escapeHtml(d.id)} ${escapeHtml(d.title)}</div>
-            <div class="opt-list">
-              ${opts.map(o => `<button type="button" class="opt-btn ${d.selected === o ? 'selected' : ''}" data-opt="${escapeHtml(o)}">${escapeHtml(o)}</button>`).join('')}
+          <div class="task-row decision-row" data-idx="${idx}">
+            <div class="task-main">
+              <div class="task-meta">
+                <span class="task-id">#${escapeHtml(v.id)}</span>
+                <span class="tag">결정</span>
+                ${v.recommend ? `<span class="tag rec">추천: ${escapeHtml(v.recommend)}</span>` : ''}
+              </div>
+              <div class="task-title">${escapeHtml(v.title)}</div>
+              <div class="task-detail">${escapeHtml(summary)}</div>
             </div>
-            <input type="text" class="mini-input d-opinion" placeholder="작가님 의견" value="${escapeHtml(d.opinion)}" />
-            <input type="text" class="mini-input d-confirm" placeholder="MoruCraft 확인" value="${escapeHtml(d.kiConfirm)}" />
-            <button type="button" class="btn-save-sm">선택 저장</button>
+            <span class="status-badge ${v.selected ? 'st-완료' : 'st-확인요청'}">${v.selected ? '선택됨' : '결정 필요'}</span>
           </div>
         `;
       }).join('');
 
-      grid.querySelectorAll('.decision-item').forEach(card => {
-        const d = state.decisions[Number(card.dataset.idx)];
-        card.querySelectorAll('.opt-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            d.selected = btn.dataset.opt;
-            card.querySelectorAll('.opt-btn').forEach(b => b.classList.toggle('selected', b === btn));
-          });
-        });
-        card.querySelector('.btn-save-sm').addEventListener('click', async () => {
-          const opinion = card.querySelector('.d-opinion').value.trim();
-          const kiConfirm = card.querySelector('.d-confirm').value.trim();
-          try {
-            await postUpdate({ type: 'updateDecision', rowIndex: d.rowIndex, selected: d.selected, opinion, kiConfirm });
-            d.opinion = opinion;
-            d.kiConfirm = kiConfirm;
-            renderDecisions();
-            showToast('결정 내용이 구글 시트에 저장되었습니다.');
-          } catch (err) { showToast(err.message); }
-        });
+      list.querySelectorAll('.decision-row').forEach(row => {
+        row.addEventListener('click', () => openDecisionDrawer(Number(row.dataset.idx)));
       });
     }
+
+    function openDecisionDrawer(idx) {
+      const d = state.decisions[idx];
+      if (!d) return;
+      const v = decisionView(d);
+      state.activeDecision = { idx, view: v, selected: v.selected };
+
+      $('dMeta').innerHTML = `<span class="task-id">#${escapeHtml(v.id)}</span><span class="tag rec">결정 대기</span>`;
+      $('dTitle').textContent = v.title;
+
+      $('decDesc').textContent = v.desc || '내용 설명이 아직 등록되지 않았습니다.';
+
+      if (v.recommend || v.reason) {
+        $('decRecBox').classList.remove('hidden');
+        $('decRecOption').textContent = v.recommend || '-';
+        $('decRecReason').textContent = v.reason || '';
+        $('decRecReason').classList.toggle('hidden', !v.reason);
+      } else {
+        $('decRecBox').classList.add('hidden');
+      }
+
+      const optWrap = $('decOptions');
+      optWrap.innerHTML = v.options.length ? v.options.map(o => {
+        const rec = isRecommendedOption(o, v.recommend);
+        return `<button type="button" class="opt-btn big ${v.selected === o ? 'selected' : ''}" data-opt="${escapeHtml(o)}"><span>${escapeHtml(o)}</span>${rec ? '<span class="star">★ 추천</span>' : ''}</button>`;
+      }).join('') : '<div class="sync-status">선택지가 등록되지 않았습니다.</div>';
+
+      optWrap.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!state.activeDecision) return;
+          state.activeDecision.selected = btn.dataset.opt;
+          optWrap.querySelectorAll('.opt-btn').forEach(b => b.classList.toggle('selected', b === btn));
+        });
+      });
+
+      $('decOpinion').value = v.opinion;
+      $('decConfirm').value = v.kiConfirm;
+
+      $('itemArea').classList.add('hidden');
+      $('decisionArea').classList.remove('hidden');
+      updateRoleUI();
+      $('drawerOverlay').classList.remove('hidden');
+    }
+
+    async function saveDecision() {
+      const active = state.activeDecision;
+      if (!active) return;
+      const d = active.view.raw;
+      const opinion = $('decOpinion').value.trim();
+      const kiConfirm = $('decConfirm').value.trim();
+      const payload = { type: 'updateDecision', rowIndex: d.rowIndex, opinion, kiConfirm };
+      if (active.selected) payload.selected = active.selected;
+      try {
+        await postUpdate(payload);
+        if (active.selected) d.selected = active.selected;
+        d.opinion = opinion;
+        d.kiConfirm = kiConfirm;
+        renderAll();
+        closeDrawer();
+        showToast('결정 내용이 구글 시트에 저장되었습니다.');
+      } catch (err) { showToast(err.message); }
+    }
+
+    $('saveDecisionBtn').addEventListener('click', saveDecision);
 
     function getFilteredItems() {
       const q = $('searchInput').value.trim().toLowerCase();
@@ -881,6 +1079,7 @@
 
     function openDrawer(item) {
       state.activeItem = item;
+      state.activeDecision = null;
       $('dMeta').innerHTML = `<span class="task-id">#${escapeHtml(item.id)}</span><span class="tag">${escapeHtml(item.category)}</span><span class="tag ${item.required === '필수' ? 'req' : ''}">${escapeHtml(item.required)}</span>`;
       $('dTitle').textContent = item.title;
       $('dDetail').textContent = item.detail || '상세 설명이 없습니다.';
@@ -888,6 +1087,8 @@
       $('dStatus').value = item.status || '대기';
       $('dAuthorMemo').value = item.authorMemo || '';
       $('dKiFeedback').value = item.kiFeedback || '';
+      $('decisionArea').classList.add('hidden');
+      $('itemArea').classList.remove('hidden');
       updateRoleUI();
       $('drawerOverlay').classList.remove('hidden');
     }
@@ -895,6 +1096,7 @@
     function closeDrawer() {
       $('drawerOverlay').classList.add('hidden');
       state.activeItem = null;
+      state.activeDecision = null;
     }
 
     $('closeDrawerBtn').addEventListener('click', closeDrawer);
