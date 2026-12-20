@@ -606,8 +606,8 @@
           </select>
         </div>
         <div class="view-toggle">
-          <button type="button" class="view-btn active" data-view="list">리스트</button>
-          <button type="button" class="view-btn" data-view="kanban">칸반</button>
+          <button type="button" class="view-btn" data-view="list">리스트</button>
+          <button type="button" class="view-btn active" data-view="kanban">칸반</button>
         </div>
       </section>
 
@@ -707,7 +707,7 @@
       role: localStorage.getItem('mc_role') || 'author',
       items: [],
       decisions: [],
-      view: 'list',
+      view: 'kanban',
       activeItem: null,
       activeDecision: null
     };
